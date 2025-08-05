@@ -1,0 +1,65 @@
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaConnect
+metadata:
+  name: s3-sink-connector
+  namespace: kafka
+  annotations:
+    strimzi.io/use-connector-resources: "true"
+spec:
+  replicas: 1
+  bootstrapServers: kafka-broker-headless.kafka.svc:9092
+  image: alyvusal/debezium-connect-s3:10.6.7
+  config:
+    group.id: s3-sink-connector
+    offset.storage.topic: connect-offsets-s3
+    config.storage.topic: connect-configs-s3
+    status.storage.topic: connect-status-s3
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaConnector
+metadata:
+  name: debezium-s3-sink
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: s3-sink-connector
+spec:
+  class: io.confluent.connect.s3.S3SinkConnector
+  config:
+    tasks.max: '1'
+    topics: postgres.public.student
+
+    # MinIO/S3 config
+    s3.region: eu-north-1
+    s3.bucket.name: postgres-sink
+    store.url: http://minio.minio-operator.svc.cluster.local
+    aws.access.key.id: admin
+    aws.secret.access.key: admin123
+    s3.path.style.access: true
+    s3.part.size: 5242880
+    s3.aws.credentials.provider.class: com.amazonaws.auth.DefaultAWSCredentialsProviderChain
+
+    # Format
+    storage.class: io.confluent.connect.s3.storage.S3Storage
+    format.class: io.confluent.connect.s3.format.json.JsonFormat
+
+    flush.size: 1
+
+    # Converters
+    key.converter: org.apache.kafka.connect.storage.StringConverter
+    key.converter.schemas.enable: false
+    value.converter: org.apache.kafka.connect.json.JsonConverter
+    value.converter.schemas.enable: false
+
+    # Enable deletes
+    # store.kafka.keys: true
+    behavior.on.null.values: ignore  # ignore, write: tombstone writing
+    # delete.enabled: true
+
+    # Optional error logging
+    errors.tolerance: all
+    errors.log.enable: true
+    errors.log.include.messages: true
+
+    # Optional schema setting for JSON
+    schema.compatibility: NONE
