@@ -1,0 +1,16 @@
+auth:
+  enablePostgresUser: true
+  postgresPassword: "admin123"
+  username: "admin"
+  password: "admin123"
+  database: "student"
+  replicationUsername: repl_user
+  replicationPassword: "repl_password"
+
+# CDC settings
+primary:
+  extendedConfiguration: |
+    wal_level = logical
+    max_replication_slots = 10
+    max_wal_senders = 10
+    shared_preload_libraries = ''

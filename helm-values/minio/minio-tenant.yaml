@@ -1,0 +1,26 @@
+tenant:
+  name: minio
+  configuration:
+    name: minio-env-configuration
+  configSecret:
+    name: minio-env-configuration
+    accessKey: admin
+    secretKey: admin123
+  pools:
+    - name: pool-0
+      size: 1Gi
+  features:
+    bucketDNS: true
+    # enableSFTP: true  # requires tls enabled
+  certificate:
+    requestAutoCert: false
+
+ingress:
+  api:
+    enabled: true
+    ingressClassName: "nginx"
+    host: minio-api-192.168.0.100.nip.io
+  console:
+    enabled: true
+    ingressClassName: "nginx"
+    host: minio-192.168.0.100.nip.io
